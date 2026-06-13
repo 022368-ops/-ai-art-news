@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 미술 대회 논란 — 탐사 보도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f5f5f0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+  .doc-shell {
+    max-width: 720px;
+    width: 100%;
+    color: #111;
+  }
+  h1.page-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: #111;
+    margin-bottom: 4px;
+  }
+  .page-sub {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 1.2rem;
+  }
+
+  .ticker-bar {
+    background: #cc2200;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .ticker-label {
+    background: white;
+    color: #cc2200;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+  }
+  .ticker-text {
+    color: white;
+    font-size: 13px;
+    white-space: nowrap;
+    animation: scroll-left 20s linear infinite;
+  }
+  @keyframes scroll-left {
+    0%   { transform: translateX(100%); }
+    100% { transform: translateX(-300%); }
+  }
+
+  .screen {
+    background: #0a0a0a;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .scene-visual {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    position: relative;
+  }
+  .scene-visual.opening  { background: linear-gradient(160deg, #0d0d1a, #1a0d0d); }
+  .scene-visual.witness-a { background: linear-gradient(160deg, #0d1a10, #0d0d1a); }
+  .scene-visual.defendant { background: linear-gradient(160deg, #0d0d1a, #1a1200); }
+  .scene-visual.teacher   { background: linear-gradient(160deg, #1a100d, #0d1a1a); }
+  .scene-visual.president { background: linear-gradient(160deg, #0d1a1a, #0d0d1a); }
+
+  .timecode {
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    font-family: monospace;
+    z-index: 2;
+  }
+
+  .scene-flex {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    gap: 0;
+    padding: 20px;
+  }
+
+  .avatar-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    min-width: 100px;
+    position: relative;
+    z-index: 1;
+  }
+  .avatar-circle {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    position: relative;
+  }
+  .avatar-circle.green  { background: #1d3a20; border: 2px solid #4caf6a; }
+  .avatar-circle.blue   { background: #0d1f3a; border: 2px solid #4a90d9; }
+  .avatar-circle.amber  { background: #2e1e00; border: 2px solid #d4940a; }
+  .avatar-circle.teal   { background: #0d2a28; border: 2px solid #2dbfa8; }
+
+  .rec-dot {
+    position: absolute;
+    top: -4px; right: -4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #cc2200;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .nameplate { text-align: center; }
+  .nameplate-name { font-size: 14px; font-weight: 500; color: white; }
+  .nameplate-role { font-size: 12px; color: #aaa; margin-top: 2px; }
+  .nameplate-bar {
+    height: 3px; width: 48px; border-radius: 2px;
+    margin: 6px auto 0;
+  }
+  .nameplate-bar.green { background: #4caf6a; }
+  .nameplate-bar.blue  { background: #4a90d9; }
+  .nameplate-bar.amber { background: #d4940a; }
+  .nameplate-bar.teal  { background: #2dbfa8; }
+
+  .prop-bg {
+    font-size: 11px; color: #666;
+    font-style: italic; text-align: center; max-width: 90px;
+  }
+
+  .scene-body {
+    flex: 1;
+    padding-left: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-bubble {
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .quote-bubble p {
+    font-size: 14px; color: #ddd; line-height: 1.7;
+  }
+  .quote-bubble p + p { margin-top: 8px; }
+  .quote-bubble .prop-note {
+    font-size: 11px; color: #666; font-style: italic;
+    margin-top: 8px;
+    border-top: 0.5px solid rgba(255,255,255,0.08);
+    padding-top: 6px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px 8px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+  }
+  .section-tag {
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 3px;
+    letter-spacing: 0.06em;
+  }
+  .section-tag.opening   { background: #2a0d0d; color: #cc5555; }
+  .section-tag.interview { background: #1a3a1a; color: #4caf6a; }
+  .section-tag.defendant { background: #0d1f3a; color: #4a90d9; }
+  .section-tag.teacher   { background: #2e1e00; color: #d4940a; }
+  .section-tag.president { background: #0d2a28; color: #2dbfa8; }
+  .section-number { font-size: 13px; color: #555; font-style: italic; }
+
+  /* Opening specific */
+  .opening-poster {
+    background: #1a1a1a;
+    border: 0.5px solid #333;
+    border-radius: 8px;
+    padding: 14px 18px;
+    text-align: center;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+  .opening-poster h3 { font-size: 13px; color: #ccc; margin-bottom: 4px; font-weight: 400; }
+  .opening-poster .winner { font-size: 16px; color: white; font-weight: 500; }
+  .award-cancel {
+    display: inline-block;
+    background: #cc2200; color: white;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 3px; margin-top: 8px;
+    animation: pulse-red 2s ease-in-out infinite;
+    letter-spacing: 0.04em;
+  }
+  @keyframes pulse-red { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+  .narration-box {
+    margin-top: 16px;
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid #cc2200;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    text-align: left;
+    width: 100%; max-width: 420px;
+  }
+  .narration-box p { font-size: 13px; color: #bbb; line-height: 1.7; }
+
+  /* Nav tabs */
+  .nav-tabs {
+    display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 13px;
+    cursor: pointer;
+    background: #fff;
+    color: #555;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .nav-tab:hover { background: #f0f0f0; }
+  .nav-tab.active { background: #0a0a0a; color: white; border-color: #555; }
+
+  .footer-note {
+    font-size: 12px; color: #999; text-align: center;
+    margin-top: 1rem; padding-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+<div class="doc-shell">
+
+  <h1 class="page-title">📺 AI 미술 대회 논란 — 탐사 보도</h1>
+  <p class="page-sub">뉴스 다큐멘터리 인터뷰 형식 · 탭을 눌러 각 장면을 확인하세요</p>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showScene('opening')">🎬 오프닝</button>
+    <button class="nav-tab" onclick="showScene('witness')">🖌 증인 A</button>
+    <button class="nav-tab" onclick="showScene('defendant')">💻 나기발</button>
+    <button class="nav-tab" onclick="showScene('teacher')">🏫 미술 선생님</button>
+    <button class="nav-tab" onclick="showScene('president')">🎙 전교 회장</button>
+  </div>
+
+  <!-- OPENING -->
+  <div id="scene-opening" class="screen">
+    <div class="ticker-bar">
+      <span class="ticker-label">속보</span>
+      <span class="ticker-text">미래 도시 그리기 대회 1등 수상 취소 논란 — AI 생성 작품 제출한 나기발 학생, 자격 박탈 위기 — 학교·학생 갈등 고조</span>
+    </div>
+    <div class="section-header">
+      <span class="section-tag opening">오프닝</span>
+      <span class="section-number">장면 1 / 상황 요약</span>
+    </div>
+    <div class="scene-visual opening" style="flex-direction:column; align-items:center; padding:24px 20px;">
+      <span class="timecode">00:00:03</span>
+      <div class="opening-poster">
+        <h3>미래 도시 그리기 대회 결과 발표</h3>
+        <div class="winner">🥇 1등 — 나기발</div>
+        <div class="award-cancel">⚠ 수상 취소 논란</div>
+      </div>
+      <div class="narration-box">
+        <p>지난주 우리 학교를 발칵 뒤집어 놓은 사건이 있었습니다. 컴퓨터로 몇 줄의 글자만 입력해 만든 AI 그림이 미술 대회에서 1등을 차지한 것인데요. 이를 두고 학교와 학생들 사이에서 엄청난 전쟁이 벌어졌습니다. 각자의 이야기를 들어보았습니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WITNESS A -->
+  <div id="scene-witness" class="screen" style="display:none;">
+    <div class="ticker-bar">
+      <span class="ticker-label">인터뷰</span>
+      <span class="ticker-text">관점 1 — "내 땀방울은 뭐가 되나요?" — 성실파 학생 증언 — 주말 내내 수채화 작업, 손목 시릴 정도의 노력</span>
+    </div>
+    <div class="section-header">
+      <span class="section-tag interview">관점 1</span>
+      <span class="section-number">장면 2 / 증인 인터뷰</span>
+    </div>
+    <div class="scene-visual witness-a">
+      <span class="timecode">00:01:14</span>
+      <div class="scene-flex">
+        <div class="avatar-area">
+          <div class="avatar-circle green">🖌<div class="rec-dot"></div></div>
+          <div class="nameplate">
+            <div class="nameplate-name">증인 A</div>
+            <div class="nameplate-role">성실파 학생</div>
+            <div class="nameplate-bar green"></div>
+          </div>
+          <div class="prop-bg">물감 묻은 손<br>찢긴 스케치북</div>
+        </div>
+        <div class="scene-body">
+          <div class="quote-bubble">
+            <p>저는 이번 대회를 위해서 주말 내내 놀지도 못하고 책상에 앉아 있었어요. 수채화 물감이 마를 때까지 기다리고, 구도가 마음에 안 들면 처음부터 다시 그리느라 손목이 시릴 정도였죠.</p>
+            <p>그런데 기발이는 컴퓨터 앞에 앉아서 몇 분 만에 뚝딱 그림을 뽑아냈대요. 그 화려한 그림을 보고 제 그림을 보니 너무 초라해 보여서 눈물이 났어요.</p>
+            <p>손으로 직접 그리지 않은 그림이 1등 상을 받는다면, 앞으로 누가 힘들게 노력해서 그림을 그리겠어요?</p>
+            <div class="prop-note">📍 배경: 주말 내내 고민하다 찢어버린 스케치북 조각들</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEFENDANT -->
+  <div id="scene-defendant" class="screen" style="display:none;">
+    <div class="ticker-bar">
+      <span class="ticker-label">인터뷰</span>
+      <span class="ticker-text">관점 2 — "도구가 바뀐 것뿐, 이것도 내 아이디어입니다!" — 나기발 학생 — 명령어 50번 이상 수정, 밤새 작업</span>
+    </div>
+    <div class="section-header">
+      <span class="section-tag defendant">관점 2</span>
+      <span class="section-number">장면 3 / 피고 인터뷰</span>
+    </div>
+    <div class="scene-visual defendant">
+      <span class="timecode">00:03:42</span>
+      <div class="scene-flex">
+        <div class="avatar-area">
+          <div class="avatar-circle blue">💻<div class="rec-dot"></div></div>
+          <div class="nameplate">
+            <div class="nameplate-name">나기발</div>
+            <div class="nameplate-role">AI 활용 학생 / 피고</div>
+            <div class="nameplate-bar blue"></div>
+          </div>
+          <div class="prop-bg">노트북 화면<br>수정된 명령어들</div>
+        </div>
+        <div class="scene-body">
+          <div class="quote-bubble">
+            <p>사람들은 제가 쉽게 상을 받았다고 비난해요. 하지만 전 대충 한 적이 없어요. '미래 도시'라는 주제에 맞춰서 내가 상상한 세계를 표현하려고 밤새도록 단어를 고르고 수정했어요.</p>
+            <p>처음엔 이상한 그림이 나와서 명령어를 <strong style="color:#7aadee;">50번 넘게</strong> 바꿨다고요. 과거에 컴퓨터 마우스로 그리는 '디지털 아트'가 처음 나왔을 때도 사람들은 가짜라고 욕했대요. 하지만 지금은 다들 인정하잖아요?</p>
+            <p>AI는 제 생각을 그려준 새로운 <strong style="color:#7aadee;">'붓'</strong>일 뿐이에요.</p>
+            <div class="prop-note">📍 배경: 화면 가득한 영어·한글 명령어, 여러 차례 수정 흔적</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER -->
+  <div id="scene-teacher" class="screen" style="display:none;">
+    <div class="ticker-bar">
+      <span class="ticker-label">인터뷰</span>
+      <span class="ticker-text">관점 3 — "우리도 처음이라 당황스럽습니다" — 미술 선생님 — 규칙에 AI 금지 조항 누락, 형평성 문제 두고 고민 중</span>
+    </div>
+    <div class="section-header">
+      <span class="section-tag teacher">관점 3</span>
+      <span class="section-number">장면 4 / 학교 측 입장</span>
+    </div>
+    <div class="scene-visual teacher">
+      <span class="timecode">00:06:19</span>
+      <div class="scene-flex">
+        <div class="avatar-area">
+          <div class="avatar-circle amber">📋<div class="rec-dot"></div></div>
+          <div class="nameplate">
+            <div class="nameplate-name">미술 선생님</div>
+            <div class="nameplate-role">학교 측 대표</div>
+            <div class="nameplate-bar amber"></div>
+          </div>
+          <div class="prop-bg">교무실<br>대회 규칙 종이</div>
+        </div>
+        <div class="scene-body">
+          <div class="quote-bubble">
+            <p>대회 규칙에는 분명 <strong style="color:#d4a030;">'표절 금지, 본인의 창작물일 것'</strong>이라고만 적어두었습니다. AI를 쓰면 안 된다는 규칙을 미리 넣지 못한 건 학교의 실수가 맞습니다.</p>
+            <p>하지만 미술 대회의 목적은 학생들의 순수한 표현 능력을 기르는 데 있습니다. 기발이의 아이디어는 훌륭하지만, 그림을 표현한 주체가 학생이 아니라 AI 프로그램이라는 점에서 다른 학생들과의 <strong style="color:#d4a030;">형평성 문제</strong>가 생겨 골치가 아픕니다.</p>
+            <div class="prop-note">📍 배경: 교무실, 곤란한 표정으로 이마를 짚는 선생님</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESIDENT -->
+  <div id="scene-president" class="screen" style="display:none;">
+    <div class="ticker-bar">
+      <span class="ticker-label">인터뷰</span>
+      <span class="ticker-text">관점 4 — "과거 화가들의 권리도 생각해야죠" — 전교 회장 — AI, 기존 화가 작품 무단 학습 문제 제기 — 수상 취소 지지</span>
+    </div>
+    <div class="section-header">
+      <span class="section-tag president">관점 4</span>
+      <span class="section-number">장면 5 / 반대파 입장</span>
+    </div>
+    <div class="scene-visual president">
+      <span class="timecode">00:09:05</span>
+      <div class="scene-flex">
+        <div class="avatar-area">
+          <div class="avatar-circle teal">🎙<div class="rec-dot"></div></div>
+          <div class="nameplate">
+            <div class="nameplate-name">전교 회장</div>
+            <div class="nameplate-role">반대파 학생 대표</div>
+            <div class="nameplate-bar teal"></div>
+          </div>
+          <div class="prop-bg">칠판 앞<br>토론 진행 중</div>
+        </div>
+        <div class="scene-body">
+          <div class="quote-bubble">
+            <p>우리가 알아야 할 사실이 또 있어요. AI 프로그램은 하늘에서 뚝 떨어진 게 아니에요. 이미 세상에 있는 수많은 진짜 화가들의 그림을 <strong style="color:#2dbfa8;">허락도 없이</strong> 컴퓨터에 학습시켜서 만들어진 거래요.</p>
+            <p>결국 기발이가 쓴 AI 그림 속에는 다른 화가들의 땀과 노력이 허락 없이 섞여 있는 거예요. 이건 일종의 <strong style="color:#2dbfa8;">짜깁기</strong> 아닐까요?</p>
+            <p>그래서 전 이번 1등 상 취소가 맞다고 봅니다.</p>
+            <div class="prop-note">📍 배경: 교실 칠판 앞, 진지하게 토론을 이끄는 모습</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note">탭을 눌러 각 인터뷰 장면을 전환하세요 · AI 미술 대회 논란 탐사 보도</p>
+</div>
+
+<script>
+function showScene(id) {
+  const scenes = ['opening','witness','defendant','teacher','president'];
+  scenes.forEach(function(s) {
+    var el = document.getElementById('scene-' + s);
+    if (el) el.style.display = (s === id) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach(function(btn, i) {
+    btn.classList.toggle('active', scenes[i] === id);
+  });
+}
+</script>
+</body>
+</html>
